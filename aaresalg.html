@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Åresalg</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        #number {
+            font-size: 20vw;
+            font-weight: bold;
+            user-select: none;
+        }
+        
+        #reset {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        #reset:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div id="number">1</div>
+    <div id="reset">Reset</div>
+    
+    <script>
+        const numberEl = document.getElementById('number');
+        const resetBtn = document.getElementById('reset');
+        const maxNumber = 600;
+        let isSpinning = false;
+        let usedNumbers = [];
+        
+        function getAvailableNumber() {
+            // Finn alle tilgjengelige tall
+            const available = [];
+            for (let i = 1; i <= maxNumber; i++) {
+                if (!usedNumbers.includes(i)) {
+                    available.push(i);
+                }
+            }
+            
+            // Hvis alle tall er brukt, returner null
+            if (available.length === 0) {
+                return null;
+            }
+            
+            // Velg et tilfeldig tall fra tilgjengelige
+            return available[Math.floor(Math.random() * available.length)];
+        }
+        
+        function spinNumber() {
+            if (isSpinning) return;
+            
+            const finalNumber = getAvailableNumber();
+            
+            // Hvis alle tall er brukt
+            if (finalNumber === null) {
+                alert('Alle tall er trukket! Trykk Reset for å starte på nytt.');
+                return;
+            }
+            
+            isSpinning = true;
+            
+            let currentDelay = 80;
+            let counter = 0;
+            const maxIterations = 15;
+            
+            function spin() {
+                if (counter >= maxIterations) {
+                    numberEl.textContent = finalNumber;
+                    usedNumbers.push(finalNumber);
+                    isSpinning = false;
+                    return;
+                }
+                
+                numberEl.textContent = Math.floor(Math.random() * maxNumber) + 1;
+                counter++;
+                
+                currentDelay += 15;
+                
+                setTimeout(spin, currentDelay);
+            }
+            
+            spin();
+        }
+        
+        function resetNumbers() {
+            usedNumbers = [];
+            numberEl.textContent = '1';
+        }
+        
+        // Lytt til space-tasten
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                spinNumber();
+            }
+        });
+        
+        // Lytt til klikk for mobil/touch
+        document.body.addEventListener('click', (e) => {
+            if (e.target !== resetBtn) {
+                spinNumber();
+            }
+        });
+        
+        // Reset-knapp
+        resetBtn.addEventListener('click', resetNumbers);
+    </script>
+</body>
+</html>
